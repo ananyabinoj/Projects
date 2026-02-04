@@ -1,0 +1,33 @@
+{% extends "base_new.html" %}
+
+{% block title %}Login - Secure Vault{% endblock %}
+
+{% block auth_content %}
+<div class="card">
+    <div class="text-center mb-2">
+        <svg class="lock-icon" fill="currentColor" viewBox="0 0 20 20">
+            <path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" />
+        </svg>
+        <h1 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 0.5rem;">Welcome Back</h1>
+        <p class="security-hint">Enter your master password to unlock your vault</p>
+    </div>
+
+    <form method="POST">
+        <div class="form-group">
+            <label class="form-label" for="email">Email</label>
+            <input type="email" id="email" name="email" class="form-input" placeholder="your@email.com" required>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label" for="password">Master Password</label>
+            <input type="password" id="password" name="password" class="form-input" placeholder="Enter your master password" required>
+        </div>
+        
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;">Unlock Vault</button>
+    </form>
+
+    <div class="text-center">
+        <p class="security-hint">Don't have an account? <a href="{{ url_for('register') }}" style="color: var(--accent-blue);">Create one</a></p>
+    </div>
+</div>
+{% endblock %}

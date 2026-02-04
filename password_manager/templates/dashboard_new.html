@@ -1,0 +1,109 @@
+{% extends "base_new.html" %}
+
+{% block title %}Vault Dashboard - Secure Vault{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1 style="font-size: 1.75rem; font-weight: 600;">Your Vault</h1>
+    <div class="security-hint">{{ entries|length }} credential{{ 's' if entries|length != 1 else '' }} stored</div>
+</div>
+
+{% if entries %}
+<div class="vault-grid">
+    {% for entry in entries %}
+    <div class="vault-item">
+        <div class="vault-info">
+            <h3>{{ entry[2] }}</h3>
+            <p>{{ entry[3] }}</p>
+            <div class="security-hint">Added {{ entry[6][:10] }}</div>
+        </div>
+        <div class="vault-actions">
+            <button onclick="viewCredential({{ entry[0] }})" class="btn btn-secondary btn-small">View</button>
+            <button onclick="copyPassword({{ entry[0] }})" class="btn btn-success btn-small">Copy</button>
+            <a href="{{ url_for('edit_credential', entry_id=entry[0]) }}" class="btn btn-secondary btn-small">Edit</a>
+            <button onclick="deleteCredential({{ entry[0] }})" class="btn btn-danger btn-small">Delete</button>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card text-center" style="margin-top: 4rem;">
+    <svg style="width: 3rem; height: 3rem; margin: 0 auto 1rem; opacity: 0.4;" fill="currentColor" viewBox="0 0 20 20">
+        <path fill-rule="evenodd" d="M3 4a1 1 0 011-1h12a1 1 0 011 1v2a1 1 0 01-1 1H4a1 1 0 01-1-1V4zm0 4a1 1 0 011-1h12a1 1 0 011 1v8a1 1 0 01-1 1H4a1 1 0 01-1-1V8z" clip-rule="evenodd" />
+    </svg>
+    <h2 style="margin-bottom: 0.5rem;">Your vault is empty</h2>
+    <p class="security-hint" style="margin-bottom: 1.5rem;">Add your first credential to get started</p>
+    <a href="{{ url_for('add_credential') }}" class="btn btn-primary">Add First Credential</a>
+</div>
+{% endif %}
+
+<!-- View Password Modal -->
+<div id="passwordModal" class="modal hidden">
+    <div class="modal-content">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+            <h3>Credential Details</h3>
+            <button onclick="closeModal()" class="btn btn-secondary btn-small">×</button>
+        </div>
+        <div id="modalContent"></div>
+        <div class="alert alert-warning mt-2">
+            <small>Password visible for security. Auto-hide in <span id="countdown">30</span>s</small>
+        </div>
+    </div>
+</div>
+
+<script>
+let countdownTimer;
+
+function viewCredential(id) {
+    fetch(`/view/${id}`)
+        .then(response => response.text())
+        .then(html => {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(html, 'text/html');
+            const content = doc.querySelector('.credential-details');
+            document.getElementById('modalContent').innerHTML = content.innerHTML;
+            document.getElementById('passwordModal').classList.remove('hidden');
+            startCountdown();
+        });
+}
+
+function copyPassword(id) {
+    fetch(`/api/password/${id}`)
+        .then(response => response.json())
+        .then(data => {
+            copyToClipboard(data.password);
+        });
+}
+
+function deleteCredential(id) {
+    if (confirm('Are you sure you want to delete this credential?')) {
+        fetch(`/delete/${id}`, { method: 'POST' })
+            .then(() => location.reload());
+    }
+}
+
+function closeModal() {
+    document.getElementById('passwordModal').classList.add('hidden');
+    if (countdownTimer) clearInterval(countdownTimer);
+}
+
+function startCountdown() {
+    let seconds = 30;
+    const countdownEl = document.getElementById('countdown');
+    
+    countdownTimer = setInterval(() => {
+        seconds--;
+        countdownEl.textContent = seconds;
+        
+        if (seconds <= 0) {
+            closeModal();
+        }
+    }, 1000);
+}
+
+// Close modal on escape key
+document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') closeModal();
+});
+</script>
+{% endblock %}

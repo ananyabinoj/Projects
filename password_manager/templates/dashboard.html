@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Secure Password Manager{% endblock %}
+
+{% block content %}
+<h2>Your Vault</h2>
+
+{% if entries %}
+<table class="table">
+    <thead>
+        <tr>
+            <th>Site</th>
+            <th>Username</th>
+            <th>Created</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for entry in entries %}
+        <tr>
+            <td>{{ entry.site }}</td>
+            <td>{{ entry.username }}</td>
+            <td>{{ entry.created_at[:16] }}</td>
+            <td>
+                <a href="{{ url_for('vault.view_credential', entry_id=entry.id) }}" class="btn" style="font-size: 12px; padding: 5px 10px;">View</a>
+                <a href="{{ url_for('vault.edit_credential', entry_id=entry.id) }}" class="btn" style="font-size: 12px; padding: 5px 10px;">Edit</a>
+                <form method="POST" action="{{ url_for('vault.delete_credential', entry_id=entry.id) }}" style="display: inline;" onsubmit="return confirm('Are you sure you want to delete this credential?')">
+                    <button type="submit" class="btn btn-danger" style="font-size: 12px; padding: 5px 10px;">Delete</button>
+                </form>
+            </td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% else %}
+<p>No credentials stored yet. <a href="{{ url_for('vault.add_credential') }}">Add your first credential</a></p>
+{% endif %}
+{% endblock %}

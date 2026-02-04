@@ -1,0 +1,39 @@
+{% extends "base_new.html" %}
+
+{% block title %}Create Account - Secure Vault{% endblock %}
+
+{% block auth_content %}
+<div class="card">
+    <div class="text-center mb-2">
+        <svg class="lock-icon" fill="currentColor" viewBox="0 0 20 20">
+            <path d="M10 2L3 7v11c0 1.1.9 2 2 2h10c1.1 0 2-.9 2-2V7l-7-5z"/>
+        </svg>
+        <h1 style="font-size: 1.5rem; font-weight: 600; margin-bottom: 0.5rem;">Create Your Vault</h1>
+        <p class="security-hint">Your master password encrypts everything - choose wisely</p>
+    </div>
+
+    <form method="POST">
+        <div class="form-group">
+            <label class="form-label" for="email">Email</label>
+            <input type="email" id="email" name="email" class="form-input" placeholder="your@email.com" required>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label" for="password">Master Password</label>
+            <input type="password" id="password" name="password" class="form-input" placeholder="Create a strong master password" required minlength="8">
+            <div class="security-hint mt-1">Minimum 8 characters. This cannot be recovered if lost.</div>
+        </div>
+        
+        <div class="form-group">
+            <label class="form-label" for="confirm_password">Confirm Password</label>
+            <input type="password" id="confirm_password" name="confirm_password" class="form-input" placeholder="Confirm your master password" required>
+        </div>
+        
+        <button type="submit" class="btn btn-primary" style="width: 100%; margin-bottom: 1rem;">Create Vault</button>
+    </form>
+
+    <div class="text-center">
+        <p class="security-hint">Already have an account? <a href="{{ url_for('login') }}" style="color: var(--accent-blue);">Sign in</a></p>
+    </div>
+</div>
+{% endblock %}
